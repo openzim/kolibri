@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix prettier and eslint check in zimui QA CI (#146)
 
+### Added
+
+- Integration test suite on a minimal channel, with zimcheck, run on every PR and daily (#150)
+
 ## [1.2.1] - 2024-02-29
 
 ### Changed
