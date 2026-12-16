@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fix prettier and eslint check in zimui QA CI (#146)
+- Fix Python and Docker builds with hatchling 1.32+, which refuses a readme outside the project directory
+
+### Added
+
+- Integration test suite on a minimal channel, with zimcheck, run on every PR and daily (#150)
 
 ## [1.2.1] - 2024-02-29
 
