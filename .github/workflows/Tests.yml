@@ -71,15 +71,34 @@ jobs:
         run: |
           yarn build
 
-  build-docker:
+  # this job replaces the standard "build_docker" job since it builds the docker image
+  run-integration-tests:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Ensure we can build the Docker image
+      - name: Build the Docker image
         run: |
-          docker build -t testimage .
+          docker build -t local-kolibri .
 
       - name: Ensure we can start the Docker image
         run: |
-          docker run --rm testimage
+          docker run --rm local-kolibri
+
+      - name: Run scraper
+        run: docker run -v "$PWD/output:/output" local-kolibri kolibri2zim --channel-id 7f744ce8d28b471eaf663abd60c92267 --name tests_en_kolibri --title "Kolibri Test" --description "Test ZIM for Kolibri" --zim-file tests_en_kolibri.zim --output /output --tmp-dir /tmp
+
+      - name: Archive ZIM
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests_en_kolibri.zim
+          path: output/tests_en_kolibri.zim
+          retention-days: 7
+
+      # --empty and --url_internal are not run yet: current leaf pages have broken
+      # relative links and custom.css is empty when --css is not passed
+      - name: Run zimcheck
+        run: docker run --rm -v "$PWD/output:/output:ro" ghcr.io/openzim/zim-tools:3.8.0 zimcheck --checksum --integrity --metadata --favicon --main --redundant --redirect_loop /output/tests_en_kolibri.zim
+
+      - name: Run integration test suite
+        run: docker run -v "$PWD/scraper/tests-integration:/src/scraper/tests-integration" -v "$PWD/output:/output" -e ZIM_FILE_PATH=/output/tests_en_kolibri.zim local-kolibri bash -c "pip install pytest; pytest -v /src/scraper/tests-integration"
